@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="may22">
+<meta name="description" content="期末讀書進度表：自動同步 iPhone 行事曆和提醒事項，用緊急、重要四象限排優先順序。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="期末讀書進度表">
+<meta property="og:description" content="自動同步 iPhone 行事曆和提醒事項，用緊急、重要四象限排優先順序。">
+<meta property="og:url" content="https://iammay22.github.io/study-planner/">
+<meta property="og:image" content="https://iammay22.github.io/study-planner/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f2ec">
+<title>期末讀書進度表</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23f7f2ec'/%3E%3Crect x='1' y='1' width='3' height='3' fill='%23e0605a'/%3E%3Crect x='4' y='1' width='3' height='3' fill='%235b8def'/%3E%3Crect x='1' y='4' width='3' height='3' fill='%23f0b44c'/%3E%3Crect x='4' y='4' width='3' height='3' fill='%23a9b3a6'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f7f2ec;--card:#fff;--ink:#2b2522;--mute:#8a7f78;--line:#e6dcd3;
+  --q1:#e0605a;--q2:#5b8def;--q3:#f0b44c;--q4:#a9b3a6;--acc:#2b2522}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+header{padding:18px 18px 8px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px}
+main{padding:0 14px;max-width:900px;margin:0 auto}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;position:relative}
+.card h2{font-size:16px;margin:0 0 10px;padding-right:48px}
+.count{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.count::-webkit-scrollbar{display:none}
+.cd{flex:0 0 auto;min-width:104px;border-radius:12px;padding:10px;background:#fbf8f4;border:1px solid var(--line)}
+.cd b{font-size:24px;display:block}
+.cd small{color:var(--mute);font-size:12px}
+.row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.row:first-child{border-top:0}
+.time{flex:0 0 46px;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:2px}
+.txt{flex:1;font-size:15px;line-height:1.4}
+.txt small{display:block;color:var(--mute);font-size:12px}
+.done .txt{color:var(--mute);text-decoration:line-through}
+.chk{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);background:#fff;cursor:pointer;padding:0;display:grid;place-items:center;font-size:14px;color:#fff}
+.done .chk{background:var(--acc);border-color:var(--acc)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;margin-right:4px;color:#fff;vertical-align:1px}
+.ev{background:#f3ede7;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+.ev.exam{background:#fde9e7;color:#9a2c26;font-weight:600}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.q{border-radius:14px;padding:10px;min-height:150px;background:#fff;border:2px solid var(--line)}
+.q h3{font-size:14px;margin:0 0 2px}
+.q .hint{font-size:11px;color:var(--mute);margin-bottom:8px}
+.q1{border-color:var(--q1)}.q2{border-color:var(--q2)}.q3{border-color:var(--q3)}.q4{border-color:var(--q4)}
+.q1 h3{color:var(--q1)}.q2 h3{color:var(--q2)}.q3 h3{color:#c18a1d}.q4 h3{color:#6f786c}
+.task{display:block;width:100%;text-align:left;background:#fbf8f4;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font:inherit;font-size:13px;color:inherit;cursor:pointer;min-height:40px}
+.task small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+.task.over small{color:var(--q1);font-weight:600}
+.task.isdone{opacity:.45;text-decoration:line-through}
+@media (max-width:420px){.matrix{grid-template-columns:1fr}}
+.day{margin:10px 0}
+.day summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;min-height:44px}
+.day summary::-webkit-details-marker{display:none}
+.day[open] summary{border-radius:12px 12px 0 0}
+.day .body{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 14px 10px}
+.day.today summary{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.prog{font-size:12px;color:var(--mute);font-weight:400}
+.bars .b{margin:8px 0;font-size:13px}
+.bar{height:8px;border-radius:99px;background:#efe7df;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(255,255,255,.95);border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);z-index:5}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:12px;color:var(--mute);padding:6px 0;min-height:48px;border-radius:10px;cursor:pointer}
+nav button span{display:block;font-size:18px;line-height:1.2}
+nav button.on{color:var(--ink);background:#f3ede7;font-weight:600}
+.btn{font:inherit;font-size:14px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:10px 14px;min-height:42px;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.warn{color:#b23a33}
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;z-index:6}
+.modal{position:fixed;inset:0;background:rgba(30,22,18,.45);display:grid;place-items:end center;z-index:20;padding:0}
+.modal[hidden]{display:none}
+.modal .card{width:100%;max-width:520px;margin:0;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto}
+@media (min-width:600px){.modal{place-items:center}.modal .card{border-radius:18px}}
+.xbtn{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:120px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;font:inherit;font-size:14px;padding:10px 4px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.note{font-size:13px;color:var(--mute);line-height:1.6}
+.note ol{padding-left:20px;margin:6px 0}
+footer{text-align:center;color:#b5aaa1;font-size:12px;padding:24px 0 8px}
+footer a{color:inherit}
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status .btn{padding:6px 12px;min-height:36px;font-size:13px}
+.pend{font-size:11px;color:#c18a1d;margin-left:4px}
+.empty{text-align:center;padding:26px 10px}
+.empty b{display:block;font-size:17px;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>期末讀書進度表</h1>
+  <div class="status"><span class="sub" id="todayLabel"></span><button class="btn" id="refreshBtn" type="button">重新整理</button></div>
+</header>
+
+<main>
+<section id="v-today">
+  <div id="setupHint"></div>
+  <div class="card"><h2>倒數</h2><div class="count" id="countdown"></div></div>
+  <div class="card"><h2>今天的行程</h2><div id="todayEvents"></div></div>
+  <div class="card"><h2>今天要做的</h2><div id="todayPlan"></div></div>
+  <div class="card"><h2>先處理：緊急又重要</h2><div id="todayQ1"></div></div>
+</section>
+
+<section id="v-matrix" hidden>
+  <div class="card" style="margin-bottom:0">
+    <div class="note">離截止日 <b id="urgDaysLabel">3</b> 天內、或已經過期的事，會自動算成「緊急」。重要不重要由你決定，點卡片可以改。</div>
+  </div>
+  <div class="matrix">
+    <div class="q q1"><h3>緊急又重要</h3><div class="hint">現在就做</div><div id="q1"></div></div>
+    <div class="q q2"><h3>重要不緊急</h3><div class="hint">排進進度表，提早做</div><div id="q2"></div></div>
+    <div class="q q3"><h3>緊急不重要</h3><div class="hint">快速處理掉，別花太多時間</div><div id="q3"></div></div>
+    <div class="q q4"><h3>不緊急不重要</h3><div class="hint">有空再說</div><div id="q4"></div></div>
+  </div>
+</section>
+
+<section id="v-plan" hidden>
+  <div class="card"><h2>各科進度</h2><div class="note" style="margin-bottom:6px">接下來 30 天有排時間的提醒事項，完成幾個</div><div class="bars" id="bars"></div></div>
+  <div id="days"></div>
+</section>
+
+<section id="v-sync" hidden>
+  <div class="card">
+    <h2>同步狀態</h2>
+    <div class="note" id="syncInfo"></div>
+    <div class="note" style="margin-top:8px">手機的「捷徑」會定時把行事曆和提醒事項送上來，也會把你在這裡勾完成、新增的事帶回手機。網頁上改的東西，要等下一次捷徑執行才會出現在手機上。</div>
+  </div>
+  <div class="card">
+    <h2>連線設定</h2>
+    <label for="cfgUrl">Apps Script 網址</label>
+    <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+    <label for="cfgKey">密碼</label>
+    <input id="cfgKey" type="password" placeholder="跟 Code.gs 裡的 SECRET 一樣" autocomplete="off">
+    <div class="acts"><button class="btn pri" id="cfgSave" type="button">儲存並連線</button></div>
+    <p class="note">網址和密碼只存在這台裝置的瀏覽器裡，不會出現在 GitHub 上。換一台裝置要再填一次。</p>
+  </div>
+  <div class="card">
+    <h2>設定</h2>
+    <label for="urgDays">幾天內算「緊急」</label>
+    <select id="urgDays"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>7</option></select>
+    <label for="examCal">哪個行事曆算考試和報告</label>
+    <input id="examCal" placeholder="考試">
+    <div class="acts"><button class="btn warn" id="resetBtn" type="button">清除這台裝置的紀錄</button></div>
+  </div>
+  <div class="card">
+    <h2>也去看看</h2>
+    <div class="note"><a href="https://iammay22.github.io/dx-sprint/" target="_blank" rel="noopener">dx-sprint 微積分衝刺</a>：微積分期末一起準備。</div>
+  </div>
+</section>
+
+<footer>作者：may22 ・ <a href="https://portaly.cc/may22/support" target="_blank" rel="noopener">請我喝杯飲料</a></footer>
+</main>
+
+<button class="fab" id="addBtn" type="button" aria-label="新增待辦">＋</button>
+
+<nav>
+  <button type="button" data-v="today" class="on"><span>☀︎</span>今天</button>
+  <button type="button" data-v="matrix"><span>▦</span>四象限</button>
+  <button type="button" data-v="plan"><span>☰</span>進度表</button>
+  <button type="button" data-v="sync"><span>⇅</span>同步</button>
+</nav>
+
+<div class="modal" id="taskModal" hidden role="dialog" aria-label="待辦">
+  <div class="card">
+    <button class="xbtn" type="button" aria-label="關閉">✕</button>
+    <h2 id="tmTitle">新增待辦</h2>
+    <div id="newFields">
+      <label for="fTitle">事項</label>
+      <input id="fTitle" placeholder="例如：線代 Ch5 習題">
+      <label for="fDue">日期和時間</label>
+      <input id="fDue" type="datetime-local">
+    </div>
+    <div id="viewFields" class="note"></div>
+    <label>重要嗎</label>
+    <div class="seg" id="fImp"><button type="button" data-v="1">重要</button><button type="button" data-v="0">不重要</button></div>
+    <label>緊急嗎</label>
+    <div class="seg" id="fUrg"><button type="button" data-v="auto">看日期</button><button type="button" data-v="1">緊急</button><button type="button" data-v="0">不緊急</button></div>
+    <div class="acts">
+      <button class="btn pri" id="fSave" type="button">儲存</button>
+      <button class="btn" id="fDone" type="button">標成完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='study-planner-save-v2';
+const COURSES=[
+  ['運算思維',/運算思維/,'#d9774f'],['普通心理學',/普心|心理/,'#c06bb0'],['網際網路',/網際網路|網路/,'#4a9fb5'],
+  ['作業系統',/作業系統|\bOS\b|Lab\s?\d/i,'#5b6fd6'],['程式設計',/程式|Python/i,'#3f9d6b'],['線性代數',/線代|線性代數/,'#e0605a'],
+  ['微積分',/微積分/,'#e3a32f'],['英文',/TEEMI|口說|英文/i,'#8b6fc9'],['體育',/體育/,'#7a8a6e'],['色彩學',/色彩/,'#d9a0b5']
+];
+const courseOf=t=>{for(const c of COURSES)if(c[1].test(t))return c[0];return '其他'};
+const col=c=>(COURSES.find(x=>x[0]===c)||[0,0,'#a9a29b'])[2];
+
+/* 存檔 */
+let S;
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  s=s||{};s.cfg=s.cfg||{url:'',key:''};s.urgDays=s.urgDays||3;s.examCal=s.examCal||'考試';
+  s.data=s.data||null;s.local=s.local||{};return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+
+/* 工具 */
+const $=q=>document.querySelector(q);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WD='日一二三四五六';
+const parse=s=>{if(!s)return null;const m=s.match(/(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);return m?new Date(+m[1],m[2]-1,+m[3],m[4]?+m[4]:23,m[4]?+m[5]:59):null};
+const md=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）'};
+const hasTime=s=>/T\d{2}:\d{2}/.test(s||'');
+const hm=s=>hasTime(s)?s.slice(11,16):'';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date();
+const keyOf=(t,d)=>String(t).trim()+'|'+String(d||'').slice(0,10);
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2000)}
+
+/* 連線 */
+async function api(method,params,body){
+  if(!S.cfg.url)throw new Error('nocfg');
+  const u=new URL(S.cfg.url);
+  if(method==='GET'){u.searchParams.set('key',S.cfg.key);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v))}
+  const r=await fetch(u,method==='GET'?{}:{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:S.cfg.key,...body})});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'fail');
+  return j;
+}
+let loading=false;
+async function refresh(quiet){
+  if(!S.cfg.url){render();return}
+  if(loading)return;loading=true;$('#refreshBtn').textContent='讀取中…';
+  try{const d=await api('GET',{action:'data'});S.data=d;S.local={};save();render();if(!quiet)toast('更新好了')}
+  catch(e){toast(e.message==='key'?'密碼不對，到「同步」檢查':'連不上，先顯示上次的資料');render()}
+  finally{loading=false;$('#refreshBtn').textContent='重新整理'}
+}
+
+/* 整理資料 */
+function model(){
+  const d=S.data||{events:[],reminders:[],meta:{}};
+  const meta={...d.meta,...(S.local.meta||{})};
+  const done=S.local.done||{};
+  const adds=S.local.adds||[];
+  const events=d.events.map(e=>({...e,course:courseOf(e.title),
+    exam:e.calendar===S.examCal||/考|測驗|報告/.test(e.title)}));
+  const rems=d.reminders.concat(adds.filter(a=>!d.reminders.some(r=>r.key===a.key))).map(r=>({...r,
+    done:done[r.key]!==undefined?done[r.key]:r.done,course:courseOf(r.title)}));
+  const items=[];
+  rems.forEach(r=>items.push({kind:'rem',key:r.key,title:r.title,due:r.due,course:r.course,done:r.done,pending:r.pending}));
+  events.filter(e=>e.exam&&parse(e.start)>now()).forEach(e=>items.push({kind:'event',key:keyOf(e.title,e.start),title:e.title,due:e.start,course:e.course,done:false}));
+  items.forEach(it=>{const m=meta[it.key];
+    it.imp=m?(m.imp===true||m.imp===1||m.imp==='1'):(it.course!=='其他');
+    it.urg=m?String(m.urg||'auto'):'auto'});
+  return {events,rems,items};
+}
+function daysLeft(due){const d=parse(due);return d?(d-now())/864e5:Infinity}
+function isUrgent(t){if(t.urg==='1')return true;if(t.urg==='0')return false;return daysLeft(t.due)<=S.urgDays}
+const quad=t=>t.imp?(isUrgent(t)?1:2):(isUrgent(t)?3:4);
+const byDue=(a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1;
+function dueText(t){
+  if(!t.due)return '沒有截止日';
+  const d=daysLeft(t.due);
+  if(d<0)return '已經過了 '+Math.ceil(-d)+' 天';
+  if(d<1)return '今天'+(hm(t.due)?' '+hm(t.due):'')+'截止';
+  return md(t.due)+' '+hm(t.due)+'・還有 '+Math.ceil(d)+' 天';
+}
+
+/* 畫面 */
+let M;
+function render(){
+  M=model();
+  const t=now(),key=ymd(t);
+  $('#todayLabel').textContent=(t.getMonth()+1)+'月'+t.getDate()+'日 星期'+WD[t.getDay()]+(S.data&&S.data.syncedAt?'・手機同步於 '+S.data.syncedAt.slice(5):'');
+  $('#setupHint').innerHTML=S.cfg.url?'':`<div class="card empty"><b>還沒連上手機</b><div class="note">到下面的「同步」填 Apps Script 網址和密碼，設定方法在 README 和捷徑說明裡。</div></div>`;
+  // 倒數
+  const exams=M.events.filter(e=>e.exam&&parse(e.start)>t).sort((a,b)=>a.start<b.start?-1:1).slice(0,6);
+  $('#countdown').innerHTML=exams.map(e=>{
+    const d=Math.round((new Date(ymd(parse(e.start)))-new Date(key))/864e5);
+    return `<div class="cd" style="border-top:3px solid ${col(e.course)}"><small>${esc(e.title)}</small><b>${d===0?'今天':d+' 天'}</b><small>${md(e.start)}</small></div>`}).join('')||'<div class="note">接下來沒有考試</div>';
+  const ev=M.events.filter(e=>e.start.slice(0,10)===key);
+  $('#todayEvents').innerHTML=ev.length?ev.map(evHtml).join(''):'<div class="note">今天行事曆是空的</div>';
+  $('#todayPlan').innerHTML=remRows(key)||'<div class="note">今天沒有排事情，可以從「重要不緊急」挑一件做。</div>';
+  const q1=M.items.filter(x=>!x.done&&quad(x)===1).sort(byDue);
+  $('#todayQ1').innerHTML=q1.length?q1.map(taskHtml).join(''):'<div class="note">沒有火燒屁股的事。</div>';
+  // 四象限
+  $('#urgDaysLabel').textContent=S.urgDays;
+  [1,2,3,4].forEach(q=>{const l=M.items.filter(x=>!x.done&&quad(x)===q).sort(byDue);
+    $('#q'+q).innerHTML=l.map(taskHtml).join('')||'<div class="note">空的</div>'});
+  // 進度表
+  const end=new Date(t.getTime()+30*864e5),endKey=ymd(end);
+  const inRange=r=>r.due&&r.due.slice(0,10)>=ymd(new Date(t.getTime()-30*864e5))&&r.due.slice(0,10)<=endKey&&hasTime(r.due);
+  const stat={};
+  M.rems.filter(inRange).forEach(r=>{stat[r.course]=stat[r.course]||[0,0];stat[r.course][1]++;if(r.done)stat[r.course][0]++});
+  $('#bars').innerHTML=Object.entries(stat).sort((a,b)=>b[1][1]-a[1][1]).map(([c,[a,n]])=>
+    `<div class="b">${esc(c)} <span class="prog">${a}/${n}</span><div class="bar"><i style="width:${a/n*100}%;background:${col(c)}"></i></div></div>`).join('')||'<div class="note">還沒有資料</div>';
+  const days=[...new Set(M.events.map(e=>e.start.slice(0,10)).concat(M.rems.filter(r=>r.due).map(r=>r.due.slice(0,10))))].filter(d=>d>=key&&d<=endKey).sort();
+  const openDays=[...document.querySelectorAll('#days details[open]')].map(x=>x.dataset.d);
+  $('#days').innerHTML=days.map(d=>{
+    const rs=M.rems.filter(r=>r.due&&r.due.slice(0,10)===d),dn=rs.filter(r=>r.done).length;
+    const e=M.events.filter(x=>x.start.slice(0,10)===d);
+    const open=d===key||openDays.includes(d);
+    return `<details class="day${d===key?' today':''}" data-d="${d}"${open?' open':''}><summary><span>${md(d)}${e.some(x=>x.exam)?' 🔥':''}</span><span class="prog">${rs.length?dn+'/'+rs.length:'—'}</span></summary>
+      <div class="body">${e.map(evHtml).join('')}${remRows(d)}</div></details>`}).join('')||'<div class="card note">還沒有資料</div>';
+  // 同步分頁
+  $('#syncInfo').textContent=!S.cfg.url?'還沒設定連線。':S.data?`上次手機同步：${S.data.syncedAt||'還沒同步過'}・${M.events.length} 個行程、${M.rems.length} 個提醒事項`:'已設定，還沒讀到資料。';
+  $('#cfgUrl').value=S.cfg.url;$('#cfgKey').value=S.cfg.key;$('#urgDays').value=S.urgDays;$('#examCal').value=S.examCal;
+}
+function evHtml(e){
+  const time=e.allDay||!hasTime(e.start)?'整天':hm(e.start);
+  return `<div class="ev${e.exam?' exam':''}">${time}・${esc(e.title)}</div>`;
+}
+function remRows(d){
+  return M.rems.filter(r=>r.due&&r.due.slice(0,10)===d).sort(byDue).map(r=>
+    `<div class="row${r.done?' done':''}"><button class="chk" data-k="${esc(r.key)}" aria-label="${r.done?'取消完成':'完成'}">${r.done?'✓':''}</button>
+    <div class="time">${hm(r.due)||'整天'}</div><div class="txt"><span class="tag" style="background:${col(r.course)}">${esc(r.course)}</span>${esc(r.title)}${r.pending?'<span class="pend">等手機同步</span>':''}</div></div>`).join('');
+}
+function taskHtml(t){
+  const over=t.due&&daysLeft(t.due)<0;
+  return `<button class="task${over?' over':''}" data-item="${esc(t.key)}"><span class="tag" style="background:${col(t.course)}">${esc(t.course)}</span>${esc(t.title)}${t.pending?'<span class="pend">等手機同步</span>':''}<small>${dueText(t)}</small></button>`;
+}
+
+/* 動作 */
+async function toggle(k){
+  const r=M.rems.find(x=>x.key===k);if(!r)return;
+  const v=!r.done;
+  S.local.done=S.local.done||{};S.local.done[k]=v;save();render();
+  if(v)toast('完成一件，讚');
+  try{await api('POST',null,{action:'toggle',k,done:v,title:r.title,due:r.due})}
+  catch(e){toast('沒存到雲端，等等再試');delete S.local.done[k];save();render()}
+}
+async function setMeta(k,imp,urg){
+  S.local.meta=S.local.meta||{};S.local.meta[k]={imp:imp?1:0,urg};save();render();
+  try{await api('POST',null,{action:'meta',k,imp,urg})}catch(e){toast('沒存到雲端，等等再試')}
+}
+async function addTask(title,due,imp){
+  const dueS=due||'';const k=keyOf(title,dueS);
+  S.local.adds=S.local.adds||[];S.local.adds.push({title,due:dueS,key:k,done:false,pending:true});
+  S.local.meta=S.local.meta||{};S.local.meta[k]={imp:imp?1:0,urg:'auto'};save();render();
+  try{await api('POST',null,{action:'add',title,due:dueS,imp});toast('加好了，下次同步會出現在手機')}
+  catch(e){toast(S.cfg.url?'沒存到雲端，等等再試':'先到「同步」設定連線');S.local.adds=S.local.adds.filter(a=>a.key!==k);save();render()}
+}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');if(c){toggle(c.dataset.k);return}
+  const it=e.target.closest('[data-item]');if(it)openItem(it.dataset.item);
+});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['today','matrix','plan','sync'].forEach(v=>$('#v-'+v).hidden=v!==b.dataset.v);
+  scrollTo(0,0);
+});
+function seg(el,val){el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)))}
+const segVal=el=>{const b=el.querySelector('.on');return b?b.dataset.v:null};
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b)seg(s,b.dataset.v)}));
+
+let editing=null;
+const modal=$('#taskModal');
+function openModal(){modal.hidden=false;document.body.style.overflow='hidden'}
+function closeModal(){modal.hidden=true;document.body.style.overflow=''}
+function openItem(k){
+  editing=M.items.find(x=>x.key===k);if(!editing)return;
+  $('#tmTitle').textContent=editing.title;
+  $('#newFields').hidden=true;$('#viewFields').hidden=false;
+  $('#viewFields').textContent=(editing.kind==='event'?'行事曆・':'提醒事項・')+dueText(editing);
+  seg($('#fImp'),editing.imp?1:0);seg($('#fUrg'),editing.urg);
+  $('#fDone').hidden=editing.kind!=='rem';$('#fDone').textContent=editing.done?'改回未完成':'標成完成';
+  openModal();
+}
+$('#addBtn').onclick=()=>{
+  editing=null;$('#tmTitle').textContent='新增待辦';$('#newFields').hidden=false;$('#viewFields').hidden=true;
+  $('#fTitle').value='';$('#fDue').value='';seg($('#fImp'),1);seg($('#fUrg'),'auto');$('#fDone').hidden=true;
+  openModal();setTimeout(()=>$('#fTitle').focus(),50);
+};
+$('#fSave').onclick=()=>{
+  const imp=segVal($('#fImp'))==='1',urg=segVal($('#fUrg'))||'auto';
+  if(editing){setMeta(editing.key,imp,urg);closeModal();toast('存好了');return}
+  const title=$('#fTitle').value.trim();if(!title){toast('先寫事項名稱');return}
+  closeModal();addTask(title,$('#fDue').value,imp);
+};
+$('#fDone').onclick=()=>{const k=editing.key;closeModal();toggle(k)};
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.xbtn'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
+
+$('#refreshBtn').onclick=()=>refresh();
+$('#cfgSave').onclick=()=>{
+  const url=$('#cfgUrl').value.trim(),key=$('#cfgKey').value.trim();
+  if(url&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){toast('網址要是 script.google.com 開頭');return}
+  S.cfg={url,key};save();refresh();
+};
+$('#urgDays').onchange=e=>{S.urgDays=+e.target.value;save();render()};
+$('#examCal').onchange=e=>{S.examCal=e.target.value.trim()||'考試';save();render()};
+$('#resetBtn').onclick=function(){
+  if(!this.dataset.arm){this.dataset.arm=1;this.textContent='再按一次確認';setTimeout(()=>{delete this.dataset.arm;this.textContent='清除這台裝置的紀錄'},3000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}S=load();render();toast('清除了');
+};
+
+render();refresh(true);
+setInterval(()=>refresh(true),5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+}
+</script>
+</body>
+</html>
